@@ -1,75 +1,60 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { Button, FlatList, StatusBar, Text, View } from 'react-native';
+import CourseInput from '../components/CourseInput';
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+type Course = {
+  text: string;
+  id: string;
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+const Index = () => {
+  const [modalIsVisible, setModalIsVisible] = useState<boolean>(false)
+  const [courses, setCourses] = useState<Course[]>([])
+
+  const startModal = () => {
+    setModalIsVisible(true)
+  }
+  const endModal = () => {
+    setModalIsVisible(false)
+  }
+  const addCourse = (courseTitle: string) => {
+    setCourses((currentCourses) => [
+      ...currentCourses,
+      { text: courseTitle, id: Math.random().toString() }
+    ])
+    endModal()
+
+  }
+
+
+  return (
+    <View style={{ flex: 1 }}>
+      <StatusBar barStyle="dark-content" />
+      <View style={{ flex: 1, paddingTop: 50, paddingHorizontal: 20, backgroundColor: '#fff' }}>
+        <Button
+          title='Kurs Ekle'
+          color='red'
+          onPress={startModal} />
+        <CourseInput
+          visible={modalIsVisible}
+          onAddCourse={addCourse}
+          onCancel={endModal} />
+        <View>
+          <FlatList
+            data={courses}
+            renderItem={({ item }) => (
+              <View style={{ borderWidth: 1, borderColor: 'gray', padding: 8, marginVertical: 8, borderRadius: 6, backgroundColor: 'gray' }}>
+                <Text style={{ color: 'white', fontSize: 16 }}>
+                  {item.text}
+                </Text>
+              </View>
+            )}
+            keyExtractor={(item) => item.id} // id'yi key olarak kullan
+          />
+        </View>
+      </View>
+    </View>
+  )
+}
+
+export default Index
